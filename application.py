@@ -111,20 +111,9 @@ def create_db_table():
         raise RuntimeError(f"Table creation failed: {str(e)}")
 
 def insert_data_into_db(payload):
-    """
-    Stub for database communication.
-    Implement this function to insert the data into the database.
-    NOTE: Our autograder will automatically insert data into the DB automatically keeping in mind the explained SCHEMA, you dont have to insert your own data.
-    """
     create_db_table()
-    # TODO: Implement the database call    
-    connection = pymysql.connect(
-        host=DB_HOST,
-        user=DB_USER,
-        password=DB_PASSWORD,
-        database=DB_NAME,
-        cursorclass=pymysql.cursors.DictCursor
-    )
+
+    connection = get_db_connection()
 
     try:
         with connection.cursor() as cursor:
@@ -135,10 +124,10 @@ def insert_data_into_db(payload):
 
             cursor.execute(sql, (
                 payload["title"],
-                payload["description"],
-                payload["image_url"],
+                payload.get("description"),
+                payload.get("image_url"),
                 payload["date"],
-                payload["location"]
+                payload.get("location")
             ))
 
         connection.commit()
@@ -150,24 +139,13 @@ def insert_data_into_db(payload):
 
 #Database Function Stub
 def fetch_data_from_db():
-    """
-    Stub for database communication.
-    Implement this function to fetch your data from the database.
-    """
-    # TODO: Implement the database call
-    connection = pymysql.connect(
-        host=DB_HOST,
-        user=DB_USER,
-        password=DB_PASSWORD,
-        database=DB_NAME,
-        cursorclass=pymysql.cursors.DictCursor
-    )
+    create_db_table()
+    connection = get_db_connection()
 
     try:
-        with connection.cursor() as cursor:
-
+        with connection.cursor(pymysql.cursors.DictCursor) as cursor:
             sql = """
-            SELECT title, description, image_url, date, location
+            SELECT id, title, description, image_url, date, location
             FROM events
             ORDER BY date ASC
             """
