@@ -118,6 +118,33 @@ def insert_data_into_db(payload):
     """
     create_db_table()
     # TODO: Implement the database call    
+    connection = pymysql.connect(
+        host=DB_HOST,
+        user=DB_USER,
+        password=DB_PASSWORD,
+        database=DB_NAME,
+        cursorclass=pymysql.cursors.DictCursor
+    )
+
+    try:
+        with connection.cursor() as cursor:
+            sql = """
+            INSERT INTO events (title, description, image_url, date, location)
+            VALUES (%s, %s, %s, %s, %s)
+            """
+
+            cursor.execute(sql, (
+                payload["title"],
+                payload["description"],
+                payload["image_url"],
+                payload["date"],
+                payload["location"]
+            ))
+
+        connection.commit()
+
+    finally:
+        connection.close()
     
     raise NotImplementedError("Database insert function not implemented.")
 
@@ -128,6 +155,30 @@ def fetch_data_from_db():
     Implement this function to fetch your data from the database.
     """
     # TODO: Implement the database call
+    connection = pymysql.connect(
+        host=DB_HOST,
+        user=DB_USER,
+        password=DB_PASSWORD,
+        database=DB_NAME,
+        cursorclass=pymysql.cursors.DictCursor
+    )
+
+    try:
+        with connection.cursor() as cursor:
+
+            sql = """
+            SELECT title, description, image_url, date, location
+            FROM events
+            ORDER BY date ASC
+            """
+
+            cursor.execute(sql)
+            results = cursor.fetchall()
+
+        return results
+
+    finally:
+        connection.close()
     
     raise NotImplementedError("Database fetch function not implemented.")
 
