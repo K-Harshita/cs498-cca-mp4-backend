@@ -8,7 +8,7 @@ from flask_cors import CORS
 application = Flask(__name__)
 CORS(application)
 logging.basicConfig(level=logging.INFO)
-
+# dummy comment  to be removed
 #Endpoint: Health Check
 @application.route('/health', methods=['GET'])
 def health():
